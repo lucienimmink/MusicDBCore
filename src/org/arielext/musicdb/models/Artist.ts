@@ -1,5 +1,6 @@
 import Album from "./Album.ts";
 import Letter from "./Letter.ts";
+import { sortValue, type SourceJson } from "./SourceJson.ts";
 
 export default class Artist {
   public name: string = "";
@@ -13,7 +14,7 @@ export default class Artist {
   public isCollection: boolean = false;
   public mbid: string = "";
 
-  constructor(json: any) {
+  constructor(json: SourceJson) {
     // a dummy artist is only used to search for a core artist but is not stored in the core.
     if ((json.album && json.title) || json.dummy) {
       this.name = json.name || json.artist || json.albumartist || "";
@@ -28,7 +29,7 @@ export default class Artist {
         ["the ", '"', "a "]
       );
       this.escapedName = encodeURIComponent(this.sortName);
-      this.bio = json.bio;
+      this.bio = json.bio ?? "";
       this.isCollection = this.albumArtist
         ? this.name !== this.albumArtist
         : false;
@@ -44,18 +45,12 @@ export default class Artist {
     direction: string = "asc"
   ): void {
     const enCollator = new Intl.Collator("en");
+    const uppercase = sortkey !== "year";
     this.albums.sort((a, b) => {
-      let aSorter;
-      let bSorter;
-      if (sortkey.indexOf(".") !== -1) {
-        const sorter = sortkey.split(".");
-        aSorter = a[sorter[0]][sorter[1]];
-        bSorter = b[sorter[0]][sorter[1]];
-      } else {
-        aSorter = sortkey !== "year" ? a[sortkey].toUpperCase() : a[sortkey];
-        bSorter = sortkey !== "year" ? b[sortkey].toUpperCase() : b[sortkey];
-      }
-      const output = enCollator.compare(aSorter, bSorter);
+      const output = enCollator.compare(
+        sortValue(a, sortkey, uppercase),
+        sortValue(b, sortkey, uppercase)
+      );
       return direction === "asc" ? output : output * -1;
     });
   }

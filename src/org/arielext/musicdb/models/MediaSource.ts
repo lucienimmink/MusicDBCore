@@ -1,7 +1,9 @@
+import type { SourceJson } from "./SourceJson.ts";
+
 export default class MediaSource {
   public url: string;
 
-  constructor(json: any) {
-    this.url = json.file || json.url || json.path || json.id;
+  constructor(json: SourceJson) {
+    this.url = json.file || json.url || json.path || json.id || "";
   }
 }

@@ -1,5 +1,6 @@
 import { normalizeSync } from "diacritics-normalizr";
 import Artist from "./Artist.ts";
+import { sortValue, type SourceJson } from "./SourceJson.ts";
 
 export default class Letter {
   public letter: string = "";
@@ -7,12 +8,12 @@ export default class Letter {
   public artists: Artist[] = [];
   public active = false;
 
-  constructor(json: any) {
+  constructor(json: SourceJson) {
     if (json.album && json.title) {
       this.letter =
         json.letter ||
         this.getFirstLetterOf(
-          json.albumArtist || json.albumartist || json.artist
+          json.albumArtist || json.albumartist || json.artist || ""
         );
       if (this.letter === "1") {
         this.letter = "#";
@@ -39,17 +40,10 @@ export default class Letter {
     } else {
       const enCollator = new Intl.Collator("en");
       this.artists.sort((a, b) => {
-        let aSorter;
-        let bSorter;
-        if (sortkey.indexOf(".") !== -1) {
-          const sorter = sortkey.split(".");
-          aSorter = a[sorter[0]][sorter[1]];
-          bSorter = b[sorter[0]][sorter[1]];
-        } else {
-          aSorter = a[sortkey].toUpperCase();
-          bSorter = b[sortkey].toUpperCase();
-        }
-        const output = enCollator.compare(aSorter, bSorter);
+        const output = enCollator.compare(
+          sortValue(a, sortkey, true),
+          sortValue(b, sortkey, true)
+        );
         return direction === "asc" ? output : output * -1;
       });
     }

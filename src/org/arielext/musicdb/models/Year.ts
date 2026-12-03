@@ -9,8 +9,8 @@ export default class Year {
       this.year = this.sanitize(album.year);
     }
   }
-  private sanitize = (year: any): number => {
-    let yearInt = parseInt(year, 10);
+  private sanitize = (year: string | number): number => {
+    let yearInt = parseInt(String(year), 10);
     if (isNaN(yearInt)) {
       yearInt = 0;
     }

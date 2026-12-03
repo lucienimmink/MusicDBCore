@@ -1,6 +1,7 @@
 import Album from "./Album.ts";
 import Artist from "./Artist.ts";
 import MediaSource from "./MediaSource.ts";
+import type { SourceJson } from "./SourceJson.ts";
 
 export default class Track {
   public id: string = "";
@@ -17,7 +18,7 @@ export default class Track {
   public isPaused = false;
   public isLoved = false;
   public position = 0;
-  public buffered: any = {
+  public buffered: { start: number; end: number } = {
     start: 0,
     end: 0,
   };
@@ -32,9 +33,9 @@ export default class Track {
   public channels: number = 0;
   public bits_per_sample: number = 0;
 
-  constructor(json: any) {
+  constructor(json: SourceJson) {
     if (json.album && json.title) {
-      this.id = json.id;
+      this.id = json.id ?? "";
       this.duration = json.seconds
         ? json.seconds * 1000
         : json.duration && !isNaN(json.duration)
@@ -42,9 +43,9 @@ export default class Track {
         : 0;
       this.title = json.title;
       this.source = new MediaSource(json);
-      this.disc = json.disc || this.guessBySource(json);
-      this.number = json.number;
-      this.trackArtist = json.artist;
+      this.disc = json.disc || this.guessBySource();
+      this.number = json.number ?? 0;
+      this.trackArtist = json.artist ?? "";
       this.type = json.type || "mp3";
       this.trackGain = json.trackgain || 0;
 
@@ -70,7 +71,7 @@ export default class Track {
     return this.id;
   }
 
-  private guessBySource(json: any): number {
+  private guessBySource(): number {
     const guessable = this.source?.url;
     const discs: number[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
     for (const i of discs) {
