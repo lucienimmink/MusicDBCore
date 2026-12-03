@@ -1,4 +1,4 @@
-import Album from "./Album";
+import Album from "./Album.ts";
 
 export default class Year {
   public year: number = 0;

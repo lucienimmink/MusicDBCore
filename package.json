@@ -1,22 +1,32 @@
 {
   "name": "@addasoft/musicdbcore",
-  "version": "1.13.0",
+  "version": "2.0.0",
   "description": "Core of MusicDB Next",
-  "main": "dist/core.js",
+  "type": "module",
+  "main": "src/org/arielext/musicdb/core.ts",
+  "types": "src/org/arielext/musicdb/core.ts",
+  "packageManager": "pnpm@12.16.1",
+  "exports": {
+    ".": {
+      "types": "./src/org/arielext/musicdb/core.ts",
+      "import": "./src/org/arielext/musicdb/core.ts"
+    },
+    "./models/*": {
+      "types": "./src/org/arielext/musicdb/models/*.ts",
+      "import": "./src/org/arielext/musicdb/models/*.ts"
+    }
+  },
   "devDependencies": {
-    "rimraf": "^6.0.0",
-    "typescript": "^5.0.2"
+    "typescript": "^5.9.3"
   },
   "peerDependencies": {
     "diacritics-normalizr": "^1.0.3",
     "fuse.js": "^7.0.0"
   },
   "scripts": {
-    "build": "npm run remove && npm run compile",
-    "remove": "rimraf ./dist",
-    "compile:sourcemap": "tsc --sourceMap",
-    "compile:watch": "tsc --watch",
-    "compile": "tsc"
+    "build": "pnpm run compile",
+    "compile:watch": "pnpm exec tsc --noEmit --watch",
+    "compile": "pnpm exec tsc --noEmit"
   },
   "repository": {
     "type": "git",

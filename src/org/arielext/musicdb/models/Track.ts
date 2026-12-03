@@ -1,6 +1,6 @@
-import Album from "./Album";
-import Artist from "./Artist";
-import MediaSource from "./MediaSource";
+import Album from "./Album.ts";
+import Artist from "./Artist.ts";
+import MediaSource from "./MediaSource.ts";
 
 export default class Track {
   public id: string = "";

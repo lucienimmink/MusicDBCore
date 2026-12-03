@@ -2,14 +2,13 @@
   "compilerOptions": {
     "strict": true,
     "forceConsistentCasingInFileNames": true,
-    "removeComments": false,
-    "declaration": true,
     "noImplicitAny": false,
-    "moduleResolution": "node",
-    "noEmitHelpers": false,
+    "moduleResolution": "NodeNext",
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "noEmit": true,
     "target": "ESNext",
-    "module": "ESNext",
-    "outDir": "./dist"
+    "module": "NodeNext"
   },
   "exclude": [
     "node_modules",

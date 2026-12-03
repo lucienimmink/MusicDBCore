@@ -1,5 +1,5 @@
 import { normalizeSync } from "diacritics-normalizr";
-import Artist from "./Artist";
+import Artist from "./Artist.ts";
 
 export default class Letter {
   public letter: string = "";

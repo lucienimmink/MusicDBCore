@@ -1,5 +1,5 @@
-import Album from "./Album";
-import Letter from "./Letter";
+import Album from "./Album.ts";
+import Letter from "./Letter.ts";
 
 export default class Artist {
   public name: string = "";

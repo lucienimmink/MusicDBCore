@@ -1,11 +1,12 @@
-import Album from "./models/Album";
-import Artist from "./models/Artist";
-import Letter from "./models/Letter";
-import Search from "./models/Search";
-import Track from "./models/Track";
-import Year from "./models/Year";
+import Album from "./models/Album.ts";
+import Artist from "./models/Artist.ts";
+import Letter from "./models/Letter.ts";
+import Search from "./models/Search.ts";
+import Track from "./models/Track.ts";
+import Year from "./models/Year.ts";
+import packageMetadata from "../../../../package.json" with { type: "json" };
 
-const VERSION = "1.13.0";
+const VERSION = packageMetadata.version;
 
 // tslint:disable-next-line:class-name
 export class musicdbcore {
@@ -27,13 +28,7 @@ export class musicdbcore {
     parsingTime: 0,
   };
 
-  private latestAdditions: Album[] = [];
   private search: Search = new Search();
-
-  constructor() {
-    // tslint:disable-next-line:no-console
-    console.info(`Core init ${VERSION}`);
-  }
 
   public resetCollection(): void {
     this.artists = {};
@@ -43,6 +38,7 @@ export class musicdbcore {
     this.years = {};
     this.sortedLetters = [];
     this.sortedAlbums = [];
+    this.isCoreParsed = false;
 
     this.totals = {
       artists: 0,
@@ -51,8 +47,6 @@ export class musicdbcore {
       playingTime: 0,
       parsingTime: 0,
     };
-
-    this.latestAdditions = [];
   }
   public parseSourceJson(json: any, isFlacSupported: boolean = true): void {
     const start: number = new Date().getTime();
@@ -66,19 +60,7 @@ export class musicdbcore {
       // this json is build up as an object; with nested data
       this.parseTree(json.tree);
     }
-    // sort letters
-    const sorted: any = Object.keys(this.letters).sort(
-      (a: any, b: any): number => {
-        return a < b ? -1 : 1;
-      }
-    );
-    const t: any[] = [];
-    // let core = this;
-    sorted.forEach((value, index) => {
-      t.push(this.letters[value]);
-      this.letters[value].sortAndReturnArtistsBy("name", "asc");
-    });
-    this.sortedLetters = t;
+    this.sortCollections();
     // update parsing time
     this.totals.parsingTime += new Date().getTime() - start;
     this.isCoreParsed = true;
@@ -103,13 +85,7 @@ export class musicdbcore {
     return ret;
   }
   public getTrackById(id: string): Track {
-    let ret: Track = new Track({});
-    this.tracks.forEach((track) => {
-      if (track.id === id) {
-        ret = track;
-      }
-    });
-    return ret;
+    return this.tracks[id] || new Track({});
   }
   public getArtistByName(artistName: string): Artist {
     const artist: Artist = new Artist({ name: artistName, dummy: true });
@@ -184,10 +160,7 @@ export class musicdbcore {
     });
   }
   public getLatestAdditions(amount: number = 14): Album[] {
-    if (this.latestAdditions.length !== 0) {
-      return this.latestAdditions;
-    }
-    this.sortedAlbums.sort((a, b) => {
+    const latest = this.sortedAlbums.slice().sort((a, b) => {
       if (a.modified > b.modified) {
         return -1;
       } else if (a.modified < b.modified) {
@@ -196,8 +169,7 @@ export class musicdbcore {
         return 0;
       }
     });
-    this.latestAdditions = this.sortedAlbums.splice(0, amount);
-    return this.latestAdditions;
+    return latest.slice(0, amount);
   }
   public getNextAlbum(album: Album): Album {
     // @ts-ignore
@@ -244,6 +216,29 @@ export class musicdbcore {
       }
     });
     return i;
+  }
+
+  private sortCollections(): void {
+    for (const artist of Object.values(this.artists) as Artist[]) {
+      artist.sortAndReturnAlbumsBy("year", "asc");
+    }
+
+    for (const album of Object.values(this.albums) as Album[]) {
+      for (const tracks of Object.values(album.discs) as Track[][]) {
+        tracks.sort((a, b) => a.number - b.number);
+      }
+      album.tracks.sort(
+        (a, b) => a.disc - b.disc || a.number - b.number
+      );
+    }
+
+    this.sortedLetters = Object.keys(this.letters)
+      .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
+      .map((key) => {
+        const letter: Letter = this.letters[key];
+        letter.sortAndReturnArtistsBy("name", "asc");
+        return letter;
+      });
   }
 
   private instanceIfPresent(
@@ -304,7 +299,6 @@ export class musicdbcore {
         ) {
           album.artist = artist;
           artist.albums.push(album);
-          artist.sortAndReturnAlbumsBy("year", "asc");
           core.sortedAlbums.push(album);
           core.totals.albums++;
           if (core.years[album.year]) {
@@ -345,32 +339,8 @@ export class musicdbcore {
           const disc: number = track.disc;
           if (!album.discs[`disc-${disc}`]) {
             album.discs[`disc-${disc}`] = [];
-            album.discs[`disc-${disc}`].push(track);
-          } else {
-            album.discs[`disc-${disc}`].push(track);
           }
-          // sort if needed
-          album.discs[`disc-${disc}`].sort((a: any, b: any): number => {
-            if (a.number < b.number) {
-              return -1;
-            }
-            return 1;
-          });
-
-          // sort all tracks firstly by disc, then by number
-          album.tracks.sort((a: any, b: any): number => {
-            if (a.disc < b.disc) {
-              return -1;
-            }
-            if (a.disc === b.disc) {
-              if (a.number < b.number) {
-                return -1;
-              } else {
-                return 1;
-              }
-            }
-            return 1;
-          });
+          album.discs[`disc-${disc}`].push(track);
         } else {
           console.warn("skipping flac track, flac is not supported");
         }
