@@ -1,12 +1,15 @@
 # MusicDBCore
 Core of MusicDB Next.
 
+See the [changelog](CHANGELOG.md) for what changed in each release, including
+how to upgrade across breaking changes.
+
 ## Requirements
 
-Version 2 is ESM-only and exposes TypeScript source directly; it does not ship
-generated JavaScript or declaration files. Use a TypeScript-aware bundler or
-runtime that can load `.ts` files from dependencies. TypeScript consumers need
-TypeScript 5.3 or newer.
+Since version 2 the package is ESM-only and exposes TypeScript source directly;
+it does not ship generated JavaScript or declaration files. Use a
+TypeScript-aware bundler or runtime that can load `.ts` files from dependencies.
+TypeScript consumers need TypeScript 5.3 or newer.
 
 For type-checking with `tsc`, enable Node ESM resolution and `.ts` imports:
 
@@ -24,7 +27,7 @@ For type-checking with `tsc`, enable Node ESM resolution and `.ts` imports:
 ## Installation
 
 ```sh
-pnpm add @addasoft/musicdbcore@2
+pnpm add @addasoft/musicdbcore@3
 ```
 
 The package version is declared in `package.json` and is the source of truth
@@ -92,7 +95,7 @@ const letter = new Letter(row);
 const track = new Track(row);
 const source = new MediaSource({ file: row.file });
 const year = new Year(album);
-const matches = new Search().doSearch({
+const matches = await new Search().doSearch({
   query: "Blue Train",
   keys: ["name"],
   list: [album],
