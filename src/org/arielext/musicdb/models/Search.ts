@@ -1,4 +1,4 @@
-import Fuse, { type Expression, type FuseOptionKey } from "fuse.js";
+import type { Expression, FuseOptionKey } from "fuse.js";
 
 export interface SearchOptions<T> {
   query: string | Expression;
@@ -8,12 +8,14 @@ export interface SearchOptions<T> {
 }
 
 export default class Search {
-  public doSearch = <T>({
+  /** Fuse.js loads on the first search, so the collection does not wait for it. */
+  public doSearch = async <T>({
     query,
     keys,
     list,
     fuziness = 0.25,
-  }: SearchOptions<T>): T[] => {
+  }: SearchOptions<T>): Promise<T[]> => {
+    const { default: Fuse } = await import("fuse.js");
     const fuse = new Fuse(list, {
       keys,
       threshold: fuziness,

@@ -140,20 +140,20 @@ export class musicdbcore {
       .sort((a, b) => (a < b ? -1 : 1))
       .map((key) => this.tracks[key]);
   }
-  public searchArtist(query: string): Artist[] {
+  public searchArtist(query: string): Promise<Artist[]> {
     return this.search.doSearch({ query, keys: ["name"], list: this.artistsList() });
   }
-  public searchAlbum(query: string): Album[] {
+  public searchAlbum(query: string): Promise<Album[]> {
     return this.search.doSearch({ query, keys: ["name"], list: this.sortedAlbums });
   }
-  public searchTrack(query: string): Track[] {
+  public searchTrack(query: string): Promise<Track[]> {
     return this.search.doSearch({
       query,
       keys: ["title"],
       list: this.trackList(),
     });
   }
-  public searchTrackByArtistAndTrack(artist: string, title: string): Track[] {
+  public searchTrackByArtistAndTrack(artist: string, title: string): Promise<Track[]> {
     return this.search.doSearch<Track>({
       query: { title, artist },
       keys: [

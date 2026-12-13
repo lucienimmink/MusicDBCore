@@ -1,4 +1,27 @@
-import { normalizeSync } from "diacritics-normalizr";
+/** Letters that do not decompose into a base letter and a mark. */
+const FOLDED: Record<string, string> = {
+  Æ: "AE",
+  Ð: "D",
+  Đ: "D",
+  Ħ: "H",
+  Ĳ: "IJ",
+  Ŀ: "L",
+  Ł: "L",
+  Ŋ: "N",
+  Ø: "O",
+  Œ: "OE",
+  Þ: "TH",
+  Ŧ: "T",
+  ẞ: "SS",
+};
+
+/** Upper case text without accents: É becomes E, Ø becomes O. */
+const normalize = (text: string) =>
+  text
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/[ÆÐĐĦĲĿŁŊØŒÞŦẞ]/gu, (c) => FOLDED[c]);
+
 import Artist from "./Artist.ts";
 import { sortValue, type SourceJson } from "./SourceJson.ts";
 
@@ -70,7 +93,7 @@ export default class Letter {
         f = f.substring(s.length);
       }
     });
-    return normalizeSync(f);
+    return normalize(f);
   }
   private groupIfSpecialChar(c: string): string {
     if (
