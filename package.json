@@ -5,7 +5,7 @@
   "type": "module",
   "main": "src/org/arielext/musicdb/core.ts",
   "types": "src/org/arielext/musicdb/core.ts",
-  "packageManager": "pnpm@12.16.1",
+  "packageManager": "pnpm@12.29.0",
   "exports": {
     ".": {
       "types": "./src/org/arielext/musicdb/core.ts",
