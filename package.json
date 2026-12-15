@@ -1,6 +1,6 @@
 {
   "name": "@addasoft/musicdbcore",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "Core of MusicDB Next",
   "type": "module",
   "main": "src/org/arielext/musicdb/core.ts",
