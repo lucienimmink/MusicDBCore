@@ -3,13 +3,14 @@
 All notable changes to `@addasoft/musicdbcore` are listed here. The project
 follows [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 3.1.0 - 2026-12-15
 
 ### Added
 
 - `Track.segment`: the part of its file a track is, in seconds, read from
   `start` and `end` of a source row. node-mp3stream publishes them for the
   tracks of a cue sheet, so several tracks share one file.
+- `SourceJson.start` and `SourceJson.end`: optional, in seconds.
 
 ## 3.0.0 - 2026-12-13
 
