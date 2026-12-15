@@ -27,6 +27,11 @@ export default class Track {
   public nowPlaying: boolean = false;
   public image: string = "";
   public trackGain: number = 0;
+  /**
+   * The part of its file the track is, in seconds: a track of a cue sheet.
+   * Without it the track is the whole file. Several tracks share one file.
+   */
+  public segment?: { start: number; end?: number };
 
   public samplerate: number = 0;
   public bitrate: number = 0;
@@ -53,6 +58,12 @@ export default class Track {
       this.bitrate = json.bitrate || 0;
       this.channels = json.channels || 2;
       this.bits_per_sample = json.bits_per_sample || 0;
+      if (typeof json.start === "number" || typeof json.end === "number") {
+        this.segment = {
+          start: typeof json.start === "number" ? json.start : 0,
+          ...(typeof json.end === "number" ? { end: json.end } : {}),
+        };
+      }
     }
   }
 

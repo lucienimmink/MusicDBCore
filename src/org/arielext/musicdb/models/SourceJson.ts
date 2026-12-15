@@ -30,6 +30,12 @@ export interface SourceJson {
   channels?: number;
   bits_per_sample?: number;
   albummbid?: string;
+  /**
+   * The part of the file at `path` that is the track, in seconds, as a cue
+   * sheet describes it. Without them the track is the whole file.
+   */
+  start?: number;
+  end?: number;
   artistmbid?: string;
   bio?: string;
   /** Marks an artist created only to look up a stored artist. */
