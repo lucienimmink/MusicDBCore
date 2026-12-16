@@ -4,7 +4,11 @@ import Letter from "./models/Letter.ts";
 import Search from "./models/Search.ts";
 import Track from "./models/Track.ts";
 import Year from "./models/Year.ts";
-import type { SourceJson, SourceTree } from "./models/SourceJson.ts";
+import {
+  normalizeSource,
+  type SourceJson,
+  type SourceTree,
+} from "./models/SourceJson.ts";
 import packageMetadata from "../../../../package.json" with { type: "json" };
 
 export const VERSION: string = packageMetadata.version;
@@ -272,7 +276,7 @@ export class musicdbcore {
     });
   }
   private handleArtist(letter: Letter, artist: Artist): Artist {
-    return this.instanceIfPresent(
+    const stored = this.instanceIfPresent(
       artist.escapedName,
       this.artists,
       artist,
@@ -282,13 +286,16 @@ export class musicdbcore {
         this.totals.artists++;
       }
     );
+    // any row of the artist may have its id: not every scanner row does
+    stored.mbid ||= artist.mbid;
+    return stored;
   }
   private handleAlbum(
     artist: Artist,
     album: Album,
     isFlacSupported: boolean = true
   ): Album {
-    return this.instanceIfPresent(
+    const stored = this.instanceIfPresent(
       artist.escapedName + "|" + album.escapedName,
       this.albums,
       album,
@@ -311,6 +318,8 @@ export class musicdbcore {
         }
       }
     );
+    stored.mbid ||= album.mbid;
+    return stored;
   }
   private handleTrack(
     artist: Artist,
@@ -347,7 +356,9 @@ export class musicdbcore {
     );
   }
 
-  private parseLine(line: SourceJson, isFlacSupported: boolean = true): void {
+  private parseLine(source: SourceJson, isFlacSupported: boolean = true): void {
+    // older and newer scanner rows read the same
+    const line = normalizeSource(source);
     let letter: Letter = new Letter(line);
     if (letter.letter) {
       letter = this.handleLetter(letter);
@@ -369,22 +380,24 @@ export class musicdbcore {
   private parseTree(tree: SourceTree): void {
     // tslint:disable-next-line:forin
     for (const l in tree) {
-      let letter: Letter = new Letter(tree[l]);
+      let letter: Letter = new Letter(normalizeSource(tree[l]));
       letter = this.handleLetter(letter);
       // tslint:disable-next-line:forin
       for (const a in tree[l].artists) {
         // add artist in letter
-        let artist: Artist = new Artist(tree[l].artists[a]);
+        let artist: Artist = new Artist(normalizeSource(tree[l].artists[a]));
         artist = this.handleArtist(letter, artist);
         // tslint:disable-next-line:forin
         for (const aa in tree[l].artists[a].albums) {
           // add albums in artist in letter
-          let album: Album = new Album(tree[l].artists[a].albums[aa]);
+          let album: Album = new Album(
+            normalizeSource(tree[l].artists[a].albums[aa])
+          );
           album = this.handleAlbum(artist, album);
           // tslint:disable-next-line:forin
           for (const t in tree[l].artists[a].albums[aa].tracks) {
             let track: Track = new Track(
-              tree[l].artists[a].albums[aa].tracks[t]
+              normalizeSource(tree[l].artists[a].albums[aa].tracks[t])
             );
             track = this.handleTrack(artist, album, track);
           }

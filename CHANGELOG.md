@@ -3,6 +3,24 @@
 All notable changes to `@addasoft/musicdbcore` are listed here. The project
 follows [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Added
+
+- Rows in scanner.py's newer format: `artists`, `albumartists`,
+  `artistmbids` and `albumartistmbids` lists next to the single fields, and
+  `null` for a field without a value. Both formats can be in one collection.
+  `normalizeSource` reads a row of either format the same way: the artist
+  and album artist come from the lists when a row has only those, and the
+  artist's MusicBrainz id from `albumartistmbids` or `artistmbids` when
+  `artistmbid` is empty.
+- `SourceJson` fields accept `null`.
+
+### Fixed
+
+- An artist or album takes its MusicBrainz id from any of its rows, not
+  only from the first one.
+
 ## 3.1.0 - 2026-12-15
 
 ### Added

@@ -25,7 +25,7 @@ export default class Album {
       this.name = json.album;
       this.sortName = this.name.toUpperCase();
       this.escapedName = encodeURIComponent(this.sortName);
-      this.year = json.year;
+      this.year = json.year ?? undefined;
       this.modified = json.modified ?? 0;
       this.albumGain = json.albumgain || 0;
       this.mbid = json.albummbid || "";
