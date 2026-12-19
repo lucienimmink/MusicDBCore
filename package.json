@@ -17,7 +17,7 @@
     }
   },
   "devDependencies": {
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   },
   "peerDependencies": {
     "fuse.js": "^7.5.0"
