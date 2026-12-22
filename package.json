@@ -1,6 +1,6 @@
 {
   "name": "@addasoft/musicdbcore",
-  "version": "3.2.0",
+  "version": "4.0.0",
   "description": "Core of MusicDB Next",
   "type": "module",
   "main": "src/org/arielext/musicdb/core.ts",
@@ -17,6 +17,7 @@
     }
   },
   "devDependencies": {
+    "fuse.js": "^7.5.0",
     "typescript": "^7.1.2"
   },
   "peerDependencies": {
@@ -25,7 +26,8 @@
   "scripts": {
     "build": "pnpm run compile",
     "compile:watch": "pnpm exec tsc --noEmit --watch",
-    "compile": "pnpm exec tsc --noEmit"
+    "compile": "pnpm exec tsc --noEmit",
+    "test": "node --test test/"
   },
   "repository": {
     "type": "git",

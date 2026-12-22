@@ -1,19 +1,26 @@
 import Album from "./Album.ts";
 import Artist from "./Artist.ts";
 import MediaSource from "./MediaSource.ts";
-import type { SourceJson } from "./SourceJson.ts";
+import type { SourceTrack } from "./SourceJson.ts";
 
 export default class Track {
   public id: string = "";
   public source: MediaSource | null = null;
+  /** The first of the album's artists: the artist the track is listed under in routes. */
   public artist: Artist | null = null;
+  /** The track artists: its own, or the album's when it has none. */
+  public artists: Artist[] = [];
   public album: Album | null = null;
-  public trackArtist: string = "";
+  /** The track artist as displayed: its own, or the album's credit. */
+  public credit: string = "";
+  /** Length in ms. */
   public duration: number = 0;
   public title: string = "";
-  public disc: number = 0;
+  public disc: number = 1;
   public number: number = 0;
   public type: string = "";
+  /** MusicBrainz release track ID. */
+  public mbid: string = "";
   public isPlaying = false;
   public isPaused = false;
   public isLoved = false;
@@ -38,30 +45,35 @@ export default class Track {
   public channels: number = 0;
   public bits_per_sample: number = 0;
 
-  constructor(json: SourceJson) {
-    if (json.album && json.title) {
-      this.id = json.id ?? "";
-      this.duration = json.seconds
-        ? json.seconds * 1000
-        : json.duration && !isNaN(json.duration)
-        ? json.duration
-        : 0;
-      this.title = json.title;
-      this.source = new MediaSource(json);
-      this.disc = json.disc || this.guessBySource();
-      this.number = json.number ?? 0;
-      this.trackArtist = json.artist ?? "";
-      this.type = json.type || "mp3";
-      this.trackGain = json.trackgain || 0;
+  /**
+   * A track of `album`. `artists` are the artists the track's own `artists`
+   * keys point to; without them the track has the album's artists.
+   */
+  constructor(source?: SourceTrack, album?: Album, artists: Artist[] = []) {
+    if (source) {
+      this.id = source.id;
+      this.album = album ?? null;
+      this.artist = album?.artist ?? null;
+      this.artists = artists.length ? artists : album?.artists ?? [];
+      this.credit = source.credit || album?.credit || "";
+      this.duration = source.duration ?? 0;
+      this.title =
+        source.title || source.file.split("/").pop()!.replace(/\.[^.]*$/, "");
+      this.source = new MediaSource(source.file, album?.folder);
+      this.disc = source.disc || 1;
+      this.number = source.number ?? 0;
+      this.type = source.type || "mp3";
+      this.mbid = source.mbid || "";
+      this.trackGain = source.trackgain || 0;
 
-      this.samplerate = json.samplerate || 0;
-      this.bitrate = json.bitrate || 0;
-      this.channels = json.channels || 2;
-      this.bits_per_sample = json.bits_per_sample || 0;
-      if (typeof json.start === "number" || typeof json.end === "number") {
+      this.samplerate = source.samplerate || 0;
+      this.bitrate = source.bitrate || 0;
+      this.channels = source.channels || 2;
+      this.bits_per_sample = source.bits_per_sample || 0;
+      if (typeof source.start === "number" || typeof source.end === "number") {
         this.segment = {
-          start: typeof json.start === "number" ? json.start : 0,
-          ...(typeof json.end === "number" ? { end: json.end } : {}),
+          start: source.start ?? 0,
+          ...(typeof source.end === "number" ? { end: source.end } : {}),
         };
       }
     }
@@ -80,22 +92,5 @@ export default class Track {
 
   public toJSON() {
     return this.id;
-  }
-
-  private guessBySource(): number {
-    const guessable = this.source?.url;
-    const discs: number[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-    for (const i of discs) {
-      // tslint:disable-next-line:max-line-length
-      if (
-        guessable?.indexOf(` - ${i}.`) !== -1 ||
-        guessable?.indexOf(`(${i}) - `) !== -1 ||
-        guessable?.indexOf(`CD${i}`) !== -1 ||
-        guessable?.indexOf(`\\${i}-`) !== -1
-      ) {
-        return i;
-      }
-    }
-    return 1;
   }
 }

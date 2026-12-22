@@ -23,7 +23,7 @@ const normalize = (text: string) =>
     .replace(/[ÆÐĐĦĲĿŁŊØŒÞŦẞ]/gu, (c) => FOLDED[c]);
 
 import Artist from "./Artist.ts";
-import { sortValue, type SourceJson } from "./SourceJson.ts";
+import { sortValue } from "./SourceJson.ts";
 
 export default class Letter {
   public letter: string = "";
@@ -31,13 +31,10 @@ export default class Letter {
   public artists: Artist[] = [];
   public active = false;
 
-  constructor(json: SourceJson) {
-    if (json.album && json.title) {
-      this.letter =
-        json.letter ||
-        this.getFirstLetterOf(
-          json.albumArtist || json.albumartist || json.artist || ""
-        );
+  /** The letter an artist is listed under, from its name. */
+  constructor(artist?: Artist) {
+    if (artist?.name) {
+      this.letter = this.getFirstLetterOf(artist.name);
       if (this.letter === "1") {
         this.letter = "#";
       }

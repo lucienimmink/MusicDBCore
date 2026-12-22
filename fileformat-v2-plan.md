@@ -1,6 +1,6 @@
 # Plan: MusicDBCore 4.0.0 reads format 2
 
-Status: not started. Part of the move to format 2 described in scanner.py's
+Status: done in 4.0.0. Part of the move to format 2 described in scanner.py's
 `fileformat-plan.md`; scanner.py 3.0.0 writes format 2 already.
 
 ## Why

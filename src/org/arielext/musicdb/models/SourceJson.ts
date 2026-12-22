@@ -1,95 +1,68 @@
 /**
- * One row of a source collection: a track with its album and artist data.
- * Models read the fields they need from it; all fields are optional because
- * collections come from different scanners, and a scanner writes `null` for
- * a field it has no value for. Read a row through `normalizeSource` first.
+ * The collection file in format 2, as scanner.py 3 writes it
+ * (`node-music.v2.json`). Fields without a value are left out, except an
+ * album's `folder`, which is `""` for an album at the top of the library.
  */
-export interface SourceJson {
-  id?: string;
-  title?: string;
-  album?: string;
-  artist?: string | null;
-  albumartist?: string | null;
-  albumArtist?: string;
-  /**
-   * Every artist and album artist, as newer scanner.py rows give them next
-   * to `artist` and `albumartist`. Older rows only have the single fields.
-   */
-  artists?: string[] | null;
-  albumartists?: string[] | null;
-  name?: string;
-  sortName?: string;
-  letter?: string;
-  year?: string | number | null;
-  disc?: number | null;
-  number?: number | null;
-  seconds?: number | null;
-  duration?: number | null;
-  type?: string;
-  file?: string;
-  url?: string;
-  path?: string;
-  modified?: number | null;
-  trackgain?: number | null;
-  albumgain?: number | null;
-  samplerate?: number | null;
-  bitrate?: number | null;
-  channels?: number | null;
-  bits_per_sample?: number | null;
-  albummbid?: string | null;
-  /**
-   * The part of the file at `path` that is the track, in seconds, as a cue
-   * sheet describes it. Without them the track is the whole file.
-   */
-  start?: number | null;
-  end?: number | null;
-  artistmbid?: string | null;
-  /** The MusicBrainz ids of `artists` and `albumartists`, in newer rows. */
-  artistmbids?: string[] | null;
-  albumartistmbids?: string[] | null;
-  bio?: string;
-  /** Marks an artist created only to look up a stored artist. */
-  dummy?: boolean;
+export interface SourceCollection {
+  version: 2;
+  /** When the scan ran, in ms. */
+  generated?: number;
+  /** The artists, by key. Albums and tracks point to them by that key. */
+  artists: Record<string, SourceArtist>;
+  /** The albums, by key. */
+  albums: Record<string, SourceAlbum>;
 }
 
-const first = (list: string[] | null | undefined) =>
-  list?.find((value) => !!value);
+export interface SourceArtist {
+  name: string;
+  /** MusicBrainz artist ID. */
+  mbid?: string;
+}
 
-/**
- * A row as the models read it, from either scanner.py format: the single
- * artist fields come from the lists when a row has only those, and the
- * artist's MusicBrainz id from its album artist's or its first artist's
- * when `artistmbid` is empty. A row that has the single fields keeps them.
- */
-export const normalizeSource = (json: SourceJson): SourceJson => {
-  const artist = json.artist || json.artists?.filter(Boolean).join(", ");
-  const albumartist =
-    json.albumartist || json.albumartists?.filter(Boolean).join(", ");
-  const artistmbid =
-    json.artistmbid ||
-    first(json.albumartistmbids) ||
-    first(json.artistmbids);
-  return {
-    ...json,
-    ...(artist ? { artist } : {}),
-    ...(albumartist ? { albumartist } : {}),
-    ...(artistmbid ? { artistmbid } : {}),
-  };
-};
+export interface SourceAlbum {
+  /** Left out for tracks without an album tag: one album per folder. */
+  title?: string;
+  year?: string;
+  /** The album artist as displayed, such as "A & B". */
+  credit?: string;
+  /** Keys of the album artists, in `SourceCollection.artists`. */
+  artists?: string[];
+  compilation?: boolean;
+  /** MusicBrainz release ID. */
+  mbid?: string;
+  albumgain?: number;
+  /** The folder all its files share, with `/`; `""` at the top of the library. */
+  folder: string;
+  /** When the scanner first saw its newest folder, in ms. */
+  modified?: number;
+  /** Sorted by disc and number. */
+  tracks: SourceTrack[];
+}
 
-/** A collection nested by letter, artist and album. */
-export interface SourceTree {
-  [letter: string]: SourceJson & {
-    artists: {
-      [artist: string]: SourceJson & {
-        albums: {
-          [album: string]: SourceJson & {
-            tracks: { [track: string]: SourceJson };
-          };
-        };
-      };
-    };
-  };
+export interface SourceTrack {
+  id: string;
+  disc?: number;
+  number?: number;
+  title?: string;
+  /** The track artist as displayed; left out when it is the album's. */
+  credit?: string;
+  /** Keys of the track artists; left out when they are the album's. */
+  artists?: string[];
+  /** Path from the album's `folder`. */
+  file: string;
+  /** The part of the file the track is, in seconds: a cue sheet track. */
+  start?: number;
+  end?: number;
+  /** Length in ms. */
+  duration?: number;
+  trackgain?: number;
+  type?: string;
+  samplerate?: number;
+  bits_per_sample?: number;
+  channels?: number;
+  bitrate?: number;
+  /** MusicBrainz release track ID. */
+  mbid?: string;
 }
 
 /** Reads a (dotted) sort key from a model as a comparable string. */

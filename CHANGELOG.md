@@ -3,7 +3,73 @@
 All notable changes to `@addasoft/musicdbcore` are listed here. The project
 follows [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 4.0.0 - 2026-12-22
+
+Reads the collection in format 2, `node-music.v2.json`, which scanner.py 3
+writes. Format 1 is no longer read: update node-mp3stream to the version that
+serves format 2.
+
+### Breaking changes
+
+- `parseSourceJson(json, isFlacSupported)` takes a format 2 collection
+  (`SourceCollection`). Anything else throws an `UnsupportedFormatError`
+  with the message `unsupported collection format` and a `code` of
+  `UNSUPPORTED_FORMAT`. Flat arrays of rows and the `{ tree }` shape are
+  gone.
+- `SourceJson`, `SourceTree` and `normalizeSource` are removed. The types of
+  the file are `SourceCollection`, `SourceArtist`, `SourceAlbum` and
+  `SourceTrack`, exported from the package.
+- Models are built from the file's entries, not from a row:
+  `new Artist(source, key)`, `new Album(source, key, artists)`,
+  `new Track(source, album, artists)`, `new Letter(artist)` and
+  `new MediaSource(file, folder)`. Without arguments they make an empty
+  model, as `new Track({})` did.
+- `Artist.albumArtist`, `Artist.bio` and `Artist.isCollection` are removed.
+  `Album.isCollection` replaces the last one: true for a compilation, or for
+  an album with a track whose artists differ from the album's.
+- `Track.trackArtist` is replaced by `Track.credit`: the track artist as
+  displayed, the album's credit when the track has none.
+- `Track.duration` comes from the file's `duration` only (ms); `seconds` is
+  no longer read. `Track.disc` defaults to 1 instead of being guessed from
+  the path.
+- `MediaSource.url` is the album's `folder` and the track's `file` joined
+  with `/`: the same path as format 1's `path`.
+- `musicdbcore.artists` holds only artists with albums. An artist only
+  credited on tracks of others' albums is in `artistsByKey`.
+- The second artist of one sort name gets a suffix on its `escapedName`
+  (`ANATHEMA~2`), and so does the second album of one name by one artist, so
+  each has its own page. Format 1 merged them.
+- An album listed under several artists has one entry in `albums`, under its
+  first artist, and is in the `albums` of each of them.
+- `searchTrackByArtistAndTrack` matches the track's and the album's credit.
+
+### Added
+
+- `musicdbcore.artistsByKey` and `musicdbcore.albumsByKey`, keyed by the
+  file's keys, and `Artist.key` and `Album.key`.
+- `Album.artists`, `Album.credit`, `Album.compilation` and `Album.folder`;
+  `Track.artists` and `Track.mbid` (the MusicBrainz release track ID).
+- `trackIdFromV1(id)`: the format 2 ID of a track ID saved before the
+  upgrade, such as in a playlist or by a plugin; `undefined` for an ID that
+  is already format 2. `getTrackById` stays synchronous: when it finds
+  nothing, convert and look up again.
+
+  ```ts
+  let track = music.getTrackById(id);
+  if (!track.id) {
+    const converted = await trackIdFromV1(id);
+    if (converted) track = music.getTrackById(converted);
+  }
+  ```
+
+- Tests: `pnpm test`.
+
+### Fixed
+
+- Albums without a year are all in `years["0"]`; each used to replace the
+  one before.
+
+## 3.2.0 - 2026-12-16
 
 ### Added
 

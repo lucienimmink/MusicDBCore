@@ -1,39 +1,49 @@
 import Album from "./Album.ts";
 import Letter from "./Letter.ts";
-import { sortValue, type SourceJson } from "./SourceJson.ts";
+import { sortValue, type SourceArtist } from "./SourceJson.ts";
+
+const stripFromName = (name: string, strip: string[]): string => {
+  let f = name ? name.toUpperCase() : "";
+  f = f.trim();
+  strip.forEach((str) => {
+    const s = str.toUpperCase();
+    if (f.indexOf(s) === 0) {
+      f = f.substring(s.length);
+    }
+  });
+  return f;
+};
+
+/** The sort name of an artist name: upper case, without a leading "The " or "A ". */
+export const artistSortName = (name: string): string =>
+  stripFromName(name.toUpperCase(), ["the ", '"', "a "]);
+
+/** The escaped name an artist of this name has, as `musicdbcore.artists` keys it. */
+export const artistEscapedName = (name: string): string =>
+  encodeURIComponent(artistSortName(name));
 
 export default class Artist {
   public name: string = "";
-  public bio: string = "";
   public art: string = "";
   public albums: Album[] = [];
   public letter: Letter | null = null;
-  public albumArtist: string = "";
   public sortName: string = "";
+  /**
+   * The key in `musicdbcore.artists` and in URLs. The second artist of one
+   * sort name gets a suffix: `ANATHEMA~2`.
+   */
   public escapedName: string = "";
-  public isCollection: boolean = false;
   public mbid: string = "";
+  /** The key in the collection file and in `musicdbcore.artistsByKey`. */
+  public key: string = "";
 
-  constructor(json: SourceJson) {
-    // a dummy artist is only used to search for a core artist but is not stored in the core.
-    if ((json.album && json.title) || json.dummy) {
-      this.name = json.name || json.artist || json.albumartist || "";
-      this.albumArtist = json.albumartist || json.albumArtist || "";
-      // tslint:disable-next-line:max-line-length
-      this.sortName = this.stripFromName(
-        this.albumArtist
-          ? this.albumArtist.toUpperCase()
-          : json.sortName
-          ? json.sortName.toUpperCase()
-          : this.name.toUpperCase(),
-        ["the ", '"', "a "]
-      );
+  constructor(source?: SourceArtist, key: string = "") {
+    if (source?.name) {
+      this.name = source.name;
+      this.sortName = artistSortName(this.name);
       this.escapedName = encodeURIComponent(this.sortName);
-      this.bio = json.bio ?? "";
-      this.isCollection = this.albumArtist
-        ? this.name !== this.albumArtist
-        : false;
-      this.mbid = json.artistmbid || "";
+      this.mbid = source.mbid || "";
+      this.key = key;
     }
   }
 
@@ -60,17 +70,5 @@ export default class Artist {
   ): Album[] {
     this.sortAlbumsBy(sortkey, direction);
     return this.albums;
-  }
-
-  private stripFromName(name: string, strip: string[]): string {
-    let f = name ? name.toUpperCase() : "";
-    f = f.trim();
-    strip.forEach((str) => {
-      const s = str.toUpperCase();
-      if (f.indexOf(s) === 0) {
-        f = f.substring(s.length);
-      }
-    });
-    return f;
   }
 }
