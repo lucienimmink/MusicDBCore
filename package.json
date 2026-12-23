@@ -1,28 +1,29 @@
 {
   "name": "@addasoft/musicdbcore",
-  "version": "4.0.0",
-  "description": "Core of MusicDB Next",
+  "version": "5.0.0",
+  "description": "TypeScript library that parses a music collection into linked artist, album, track, letter and year models, with fuzzy search. Core of MusicDB Next.",
   "type": "module",
-  "main": "src/org/arielext/musicdb/core.ts",
-  "types": "src/org/arielext/musicdb/core.ts",
+  "sideEffects": false,
+  "files": [
+    "src",
+    "CHANGELOG.md"
+  ],
   "packageManager": "pnpm@12.30.1",
   "exports": {
     ".": {
-      "types": "./src/org/arielext/musicdb/core.ts",
-      "import": "./src/org/arielext/musicdb/core.ts"
+      "types": "./src/core.ts",
+      "import": "./src/core.ts"
     },
     "./models/*": {
-      "types": "./src/org/arielext/musicdb/models/*.ts",
-      "import": "./src/org/arielext/musicdb/models/*.ts"
+      "types": "./src/models/*.ts",
+      "import": "./src/models/*.ts"
     }
   },
   "devDependencies": {
-    "fuse.js": "^7.5.0",
+    "@types/node": "^26.6.12",
     "typescript": "^7.1.2"
   },
-  "peerDependencies": {
-    "fuse.js": "^7.5.0"
-  },
+  "homepage": "https://github.com/lucienimmink/MusicDBCore#readme",
   "scripts": {
     "build": "pnpm run compile",
     "compile:watch": "pnpm exec tsc --noEmit --watch",
@@ -37,6 +38,5 @@
   "license": "MIT",
   "bugs": {
     "url": "https://github.com/lucienimmink/MusicDBCore/issues"
-  },
-  "homepage": "https://github.com/lucienimmink/MusicDBCore#readme"
+  }
 }

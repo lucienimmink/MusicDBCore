@@ -64,22 +64,3 @@ export interface SourceTrack {
   /** MusicBrainz release track ID. */
   mbid?: string;
 }
-
-/** Reads a (dotted) sort key from a model as a comparable string. */
-export const sortValue = (
-  item: object,
-  sortkey: string,
-  uppercase: boolean
-): string => {
-  const value = sortkey
-    .split(".")
-    .reduce<unknown>(
-      (current, key) =>
-        (current as Record<string, unknown> | null | undefined)?.[key],
-      item
-    );
-  if (uppercase && !sortkey.includes(".") && typeof value === "string") {
-    return value.toUpperCase();
-  }
-  return String(value);
-};

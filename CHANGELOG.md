@@ -3,6 +3,89 @@
 All notable changes to `@addasoft/musicdbcore` are listed here. The project
 follows [Semantic Versioning](https://semver.org/).
 
+## 5.0.0 - 2026-12-23
+
+Cleans up the API, fixes lookups, and adds helpers for finding tracks. The
+collection file is still format 2.
+
+### Breaking changes
+
+- `musicdbcore` is now `MusicDBCore`:
+
+  ```ts
+  // 4.x
+  import { musicdbcore } from "@addasoft/musicdbcore";
+  // 5.x
+  import { MusicDBCore } from "@addasoft/musicdbcore";
+  ```
+
+- `getTrackById`, `getTrackByArtistAndName` and `getAlbumByArtistAndName`
+  return `undefined` when they find nothing, not an empty model. Check the
+  result instead of its `id` or `name`.
+- `getNextAlbum` can return `undefined`, for an album without artist.
+- Models are always built from a source: `new Track()` and `new Album()`
+  without arguments are gone, and `Track` needs its album. `Track.album` and
+  `Track.source` are always there. `Album.artist`, `Track.artist` and
+  `Artist.letter` are `undefined` instead of `null` when there is none.
+- Player and display state is no longer part of the models. Keep it in your
+  app. Removed: `isPlaying`, `isPaused`, `isLoved`, `position`, `buffered`,
+  `showActions`, `date`, `nowPlaying` and `image` of `Track`; `art` and
+  `isContinues` of `Album`; `art` of `Artist`; `active` of `Letter`.
+- The artists of a letter are in the order of their sort name instead of their
+  name, so `getNextAlbum` follows the order that lists show.
+- Only one article is removed from an artist's name: "The A Team" is `A TEAM`
+  under A, no longer `TEAM` under T. The URL of such an artist changes.
+- Search is native code; `fuse.js` is no longer a peer dependency. You can
+  remove it from your project unless you use it yourself.
+- `searchArtist`, `searchAlbum` and `searchTrack` return an array instead of a
+  `Promise`. `await` still works on it; `.then` does not.
+- Searches find other things: every word of the query has to be there, in any
+  order, and typos only count when nothing matches without them.
+- Removed, as nothing used them:
+  - `searchTrackByArtistAndTrack`: use `matchTrack`.
+  - `trackList()`: use `Object.values(music.tracks)`.
+  - `sortAndReturnAlbumsBy`, `sortAlbumsBy`, `sortAndReturnArtistsBy` and
+    `sortArtistsBy`: `Artist.albums` is in order of year and `Letter.artists`
+    in order of sort name. For another order, sort a copy.
+  - `url()` of `Track`, `Artist` and `Letter`; `Album.url()` stays.
+  - `isCoreParsed`, `VERSION` and `models/Search`.
+- No longer public: `artistsByKey`, `albumsByKey`, `getTrackByAlbumAndName`,
+  `getNextArtist`, `getNextLetter` and `resetCollection`. `parseSourceJson`
+  replaces the collection by itself.
+- `artistEscapedName` is exported from the package instead of from
+  `models/Artist`; `artistSortName` is no longer exported.
+- `main` and the top-level `types` are gone from `package.json`; `exports` has
+  both.
+
+### Added
+
+- `matchTrack({ artist, title, album })`: the track that another service or a
+  playlist means. It finds guests on compilations, and overlooks accents,
+  punctuation and suffixes such as "(Remastered)", but never "(Live)".
+- `findTrackById(id)` and `findTracksByIds(ids)`, which also find tracks by
+  their format 1 ID.
+- `Album.duration`: the playing time in ms.
+
+### Fixed
+
+- An artist whose name starts with an emoji no longer breaks the whole
+  collection.
+- `getNextAlbum` no longer skips albums when an artist has two of one name.
+- `getNextAlbum` no longer keeps going round the same few albums after one of
+  several artists. Such an album comes up only under its first artist, so each
+  album has its turn once.
+- `Album.sortedDiscs` is filled; it was always empty.
+- `getTrackById("constructor")` and the like find nothing, instead of a
+  property of every object.
+- `getAlbumByArtistAndName` returns the first of several matches, as
+  `getTrackByArtistAndName` does.
+
+### Changed
+
+- Searches are faster. The first one makes an index, which is kept until the
+  collection changes.
+- The package no longer holds the tests and development files.
+
 ## 4.0.0 - 2026-12-22
 
 Reads the collection in format 2, `node-music.v2.json`, which scanner.py 3
