@@ -3,7 +3,7 @@
 All notable changes to `@addasoft/musicdbcore` are listed here. The project
 follows [Semantic Versioning](https://semver.org/).
 
-## 5.0.0 - 2026-12-23
+## 5.0.0 - 2026-12-24
 
 Cleans up the API, fixes lookups, and adds helpers for finding tracks. The
 collection file is still format 2.
