@@ -335,6 +335,25 @@ describe("artists and letters", () => {
 });
 
 describe("lookups", () => {
+  it("finds tracks on albums by either artist of the same name", () => {
+    const music = parse();
+    assert.equal(music.getTrackByArtistAndName("Anathema", "Deep")?.id, "7c2634d5d2c34bab");
+    assert.equal(music.getTrackByArtistAndName("anathema", "other song")?.id, "4d76a869b5f084d8");
+    assert.equal(music.getTrackByArtistAndName("Anathema", "Other Song (Mono)"), undefined);
+  });
+  it("keeps the first match and treats a literal ~2 as part of the name", () => {
+    const music = parse(
+      collection([
+        { by: ["Ann"], tracks: [song("a", { title: "X" })] },
+        { by: ["The Ann"], tracks: [song("b", { title: "X" }), song("Y")] },
+        { by: ["Ann~2"], tracks: [song("c", { title: "X" })] },
+      ])
+    );
+    assert.equal(music.getTrackByArtistAndName("Ann", "X")?.id, "a");
+    assert.equal(music.getTrackByArtistAndName("Ann", "Y")?.id, "Y");
+    assert.equal(music.getArtistByName("Ann~2")?.name, "Ann~2");
+    assert.equal(music.getTrackByArtistAndName("Ann~2", "X")?.id, "c");
+  });
   it("finds nothing for names that every object has", () => {
     const music = parse();
     assert.equal(music.getTrackById("constructor"), undefined);
@@ -536,10 +555,12 @@ describe("a new collection", () => {
   it("is not searched through the index of the old one", () => {
     const music = parse();
     assert.equal(music.searchTrack("Windowpane").length, 1);
+    assert.ok(music.getTrackByArtistAndName("Opeth", "Bleak"));
     assert.ok(music.matchTrack({ artist: "Opeth", title: "Bleak" }));
     music.parseSourceJson(collection([{ by: ["Ann"], tracks: [song("New song")] }]));
     assert.deepEqual(music.searchTrack("Windowpane"), []);
     assert.equal(music.searchTrack("New song").length, 1);
+    assert.equal(music.getTrackByArtistAndName("Opeth", "Bleak"), undefined);
     assert.equal(music.matchTrack({ artist: "Opeth", title: "Bleak" }), undefined);
   });
 });
