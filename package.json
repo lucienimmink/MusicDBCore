@@ -1,6 +1,6 @@
 {
   "name": "@addasoft/musicdbcore",
-  "version": "5.0.0",
+  "version": "5.0.1",
   "description": "TypeScript library that parses a music collection into linked artist, album, track, letter and year models, with fuzzy search. Core of MusicDB Next.",
   "type": "module",
   "sideEffects": false,
