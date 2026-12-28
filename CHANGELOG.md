@@ -3,6 +3,16 @@
 All notable changes to `@addasoft/musicdbcore` are listed here. The project
 follows [Semantic Versioning](https://semver.org/).
 
+## 5.0.1 - 2026-12-28
+
+### Fixed
+
+- `getTrackByArtistAndName` finds tracks on albums by every artist of the same
+  sort name, not only by the first one. `getArtistByName` treats a name such as
+  "Ann~2" as a name, not as the URL of a second "Ann". Thanks to
+  [@rsb1813](https://github.com/rsb1813)
+  ([#14](https://github.com/lucienimmink/MusicDBCore/pull/14)).
+
 ## 5.0.0 - 2026-12-24
 
 Cleans up the API, fixes lookups, and adds helpers for finding tracks. The

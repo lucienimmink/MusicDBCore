@@ -199,3 +199,11 @@ pnpm test
 
 The tests read a collection that scanner.py 3.0.1 wrote for a small tagged
 library; `test/fixtures/README.md` says how to make it again.
+
+## Contributors
+
+MusicDBCore is made by [Lucien Immink](https://github.com/lucienimmink), with
+thanks to:
+
+- [@rsb1813](https://github.com/rsb1813): track lookup across artists of the
+  same name ([#14](https://github.com/lucienimmink/MusicDBCore/pull/14))
