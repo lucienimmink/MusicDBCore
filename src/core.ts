@@ -5,7 +5,7 @@ import type { SourceCollection } from "./models/SourceJson.ts";
 import Track from "./models/Track.ts";
 import Year from "./models/Year.ts";
 import TrackMatcher, { type TrackQuery } from "./matching.ts";
-import { artistEscapedName } from "./names.ts";
+import { artistSortName } from "./names.ts";
 import { createSearch, type SearchFunction } from "./searching.ts";
 import { byName, byYear, valuesByKey } from "./sorting.ts";
 
@@ -85,6 +85,7 @@ const sameText = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 
 interface Lookups {
   matcher?: TrackMatcher;
+  artistsBySortName?: Partial<Record<string, Artist[]>>;
   artists?: SearchFunction<Artist>;
   albums?: SearchFunction<Album>;
   titles?: SearchFunction<Track>;
@@ -173,14 +174,19 @@ export class MusicDBCore {
     this.sortCollections();
     this.totals.parsingTime = performance.now() - start;
   }
-  /** A track on an album of this artist. `matchTrack` finds guests as well. */
+  /**
+   * The first matching track on an album by any artist of this sort name.
+   * Artists are checked in collection order. `matchTrack` finds guests as well.
+   */
   public getTrackByArtistAndName(
     artistName: string,
     trackName: string
   ): Track | undefined {
-    for (const album of this.getArtistByName(artistName)?.albums ?? []) {
-      const track = this.getTrackByAlbumAndName(album, trackName);
-      if (track) return track;
+    for (const artist of this.artistsNamed(artistName)) {
+      for (const album of artist.albums) {
+        const track = this.getTrackByAlbumAndName(album, trackName);
+        if (track) return track;
+      }
     }
     return undefined;
   }
@@ -213,9 +219,17 @@ export class MusicDBCore {
     const tracks = await Promise.all(ids.map((id) => this.findTrackById(id)));
     return tracks.filter((track) => track !== undefined);
   }
-  /** The artist with this name, or `undefined` when it is not in the collection. */
+  /** Artists with albums grouped by sort name, independent of URL suffixes. */
+  private artistsNamed(name: string): Artist[] {
+    this.lookups.artistsBySortName ??= Object.groupBy(
+      Object.values(this.artists),
+      (artist) => artist.sortName
+    );
+    return this.lookups.artistsBySortName[artistSortName(name)] ?? [];
+  }
+  /** The first artist with this name, or `undefined` when none has it. */
   public getArtistByName(artistName: string): Artist | undefined {
-    return this.artists[artistEscapedName(artistName)];
+    return this.artistsNamed(artistName)[0];
   }
   public getAlbumByArtistAndName(
     artist: Artist,
